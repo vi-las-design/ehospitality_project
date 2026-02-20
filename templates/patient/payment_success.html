@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Payment Successful{% endblock %}
+{% block page_title %}Payment Successful{% endblock %}
+{% block sidebar %}
+<div class="nav-section">Patient</div>
+<a href="{% url 'patient_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+<a href="{% url 'my_prescriptions' %}"><i class="fa fa-prescription"></i> My Prescriptions</a>
+<a href="{% url 'my_medical_records' %}"><i class="fa fa-file-medical"></i> Medical Records</a>
+<div class="nav-section">Billing</div>
+<a href="{% url 'my_bills' %}"><i class="fa fa-file-invoice-dollar"></i> Bills & Payments</a>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="data-card card text-center p-5">
+      <div class="rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-4 text-white"
+           style="width:84px;height:84px;background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 10px 30px rgba(16,185,129,.35)">
+        <i class="fa fa-check fs-2"></i>
+      </div>
+
+      <h4 class="fw-bold text-dark mb-2">Payment Successful!</h4>
+      <p class="text-muted small mb-4">
+        Your payment was processed securely by <strong style="color:#635bff">Stripe</strong>.
+      </p>
+
+      <!-- Receipt -->
+      <div class="bg-light rounded-3 p-4 text-start mb-4 border">
+        <div class="text-muted text-uppercase fw-bold mb-3" style="font-size:.68rem;letter-spacing:1px">
+          <i class="fa fa-receipt me-1"></i>Payment Receipt
+        </div>
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="receipt-label">Amount Paid</div>
+            <div class="fw-bold text-success mt-1" style="font-size:1.5rem">₹{{ bill.amount }}</div>
+          </div>
+          <div class="col-6">
+            <div class="receipt-label">Paid Via</div>
+            <div class="mt-2">
+              <span class="badge text-white rounded-pill px-3 py-2" style="background:#635bff;font-size:.72rem">
+                <i class="fa fa-bolt me-1"></i>Stripe
+              </span>
+            </div>
+          </div>
+          {% if payment %}
+          <div class="col-12">
+            <div class="receipt-label">Stripe Transaction ID</div>
+            <div class="font-monospace small fw-semibold text-secondary mt-1 bg-white rounded-2 p-2 border" style="word-break:break-all">{{ payment.transaction_id }}</div>
+          </div>
+          <div class="col-12">
+            <div class="receipt-label">Date & Time</div>
+            <div class="fw-semibold text-secondary small mt-1">{{ payment.paid_at|date:"F d, Y — H:i" }}</div>
+          </div>
+          {% endif %}
+          <div class="col-12">
+            <div class="receipt-label">Appointment</div>
+            <div class="fw-semibold text-secondary small mt-1">{{ bill.appointment }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-inline-flex align-items-center gap-2 bg-primary bg-opacity-10 rounded-pill px-3 py-2 mb-4">
+        <i class="fa fa-shield-alt text-primary small"></i>
+        <span class="small text-primary fw-semibold">Secured by <strong>Stripe</strong> — PCI DSS Compliant</span>
+      </div>
+
+      <div class="d-flex gap-3 justify-content-center">
+        <a href="{% url 'my_bills' %}" class="btn btn-outline-secondary">View All Bills</a>
+        <a href="{% url 'patient_dashboard' %}" class="btn btn-primary">Back to Dashboard</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

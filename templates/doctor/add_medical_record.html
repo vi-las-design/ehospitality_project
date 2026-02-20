@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Add Medical Record{% endblock %}
+{% block page_title %}Add Medical Record{% endblock %}
+{% block sidebar %}
+<div class="nav-section">Doctor</div>
+<a href="{% url 'doctor_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+<div class="nav-section">Prescriptions</div>
+<a href="{% url 'give_prescription' %}"><i class="fa fa-prescription"></i> Give Prescription</a>
+<a href="{% url 'doctor_prescriptions' %}"><i class="fa fa-list"></i> All Prescriptions</a>
+<div class="nav-section">Patient Records</div>
+<a href="{% url 'view_patient_records' %}"><i class="fa fa-file-medical"></i> View Records</a>
+<a href="{% url 'add_medical_record' %}" class="active"><i class="fa fa-plus-circle"></i> Add Record</a>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="data-card card">
+      <div class="card-header"><i class="fa fa-file-medical me-2 text-primary"></i>New Medical Record</div>
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Patient <span class="text-danger">*</span></label>
+              {{ form.patient }}
+              {% if form.patient.errors %}<div class="text-danger small mt-1">{{ form.patient.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Record Title <span class="text-danger">*</span></label>
+              {{ form.title }}
+              {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description <span class="text-danger">*</span></label>
+              {{ form.description }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Diagnosis</label>
+              {{ form.diagnosis }}
+            </div>
+          </div>
+          <hr class="border-light my-4">
+          <div class="d-flex gap-3">
+            <a href="{% url 'view_patient_records' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+            <button type="submit" class="btn btn-primary px-5"><i class="fa fa-save me-2"></i>Save Record</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

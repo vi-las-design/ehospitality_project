@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}Patient Detail{% endblock %}
+{% block page_title %}Patient: {{ patient.username }}{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'generate_bill_for_patient' patient.id %}" class="btn btn-warning btn-sm me-2"><i class="fa fa-file-invoice-dollar me-1"></i> Generate Bill</a>
+<a href="{% url 'give_prescription' %}" class="btn btn-primary btn-sm"><i class="fa fa-prescription me-1"></i> New Prescription</a>
+{% endblock %}
+{% block sidebar %}
+<div class="nav-section">Doctor</div>
+<a href="{% url 'doctor_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+<div class="nav-section">Prescriptions</div>
+<a href="{% url 'give_prescription' %}"><i class="fa fa-prescription"></i> Give Prescription</a>
+<a href="{% url 'doctor_prescriptions' %}"><i class="fa fa-list"></i> All Prescriptions</a>
+<div class="nav-section">Patient Records</div>
+<a href="{% url 'view_patient_records' %}" class="active"><i class="fa fa-file-medical"></i> View Records</a>
+<a href="{% url 'add_medical_record' %}"><i class="fa fa-plus-circle"></i> Add Record</a>
+<div class="nav-section">Billing</div>
+<a href="{% url 'doctor_bills' %}"><i class="fa fa-file-invoice-dollar"></i> All Bills</a>
+<a href="{% url 'generate_bill' %}"><i class="fa fa-plus-circle"></i> Generate Bill</a>
+{% endblock %}
+{% block content %}
+
+<!-- Patient Profile Card -->
+<div class="data-card card mb-4">
+  <div class="card-body p-4">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0" style="width:56px;height:56px;font-size:1.4rem">
+          {{ patient.username|first|upper }}
+        </div>
+        <div>
+          <h5 class="fw-bold text-dark mb-1">{{ patient.get_full_name|default:patient.username }}</h5>
+          <div class="text-muted small">{{ patient.email }}</div>
+        </div>
+      </div>
+      <a href="{% url 'generate_bill_for_patient' patient.id %}" class="btn btn-warning text-white fw-bold">
+        <i class="fa fa-file-invoice-dollar me-2"></i>Generate Bill for Patient
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Left: Appointments + Bills -->
+  <div class="col-lg-5">
+    <!-- Appointments -->
+    <div class="data-card card">
+      <div class="card-header"><i class="fa fa-calendar me-2 text-primary"></i>Appointments</div>
+      <div class="list-group list-group-flush">
+        {% for apt in appointments %}
+        <div class="list-group-item px-4 py-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold small text-dark">{{ apt.date }}</div>
+              <div class="text-muted" style="font-size:.78rem">{{ apt.time }}{% if apt.reason %} · {{ apt.reason|truncatechars:30 }}{% endif %}</div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-{% if apt.status == 'COMPLETED' %}success{% elif apt.status == 'CONFIRMED' %}primary{% elif apt.status == 'CANCELLED' %}danger{% else %}warning text-dark{% endif %}">
+                {{ apt.status }}
+              </span>
+              {% if apt.status != 'COMPLETED' and apt.status != 'CANCELLED' %}
+              <form method="post" action="{% url 'complete_appointment' apt.id %}" class="d-inline"
+                    onsubmit="return confirm('Mark this appointment as completed?')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success btn-sm py-0 px-2" style="font-size:.72rem">
+                  <i class="fa fa-check me-1"></i>Complete
+                </button>
+              </form>
+              {% endif %}
+              {% if apt.status == 'COMPLETED' %}
+              <a href="{% url 'generate_bill_for_patient' patient.id %}" class="btn btn-warning btn-sm py-0 px-2 text-white" style="font-size:.72rem">
+                <i class="fa fa-file-invoice-dollar me-1"></i>Bill
+              </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state"><i class="fa fa-calendar"></i><p>No appointments.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Bills -->
+    <div class="data-card card mt-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fa fa-file-invoice-dollar me-2 text-warning"></i>Bills</span>
+        <a href="{% url 'generate_bill_for_patient' patient.id %}" class="btn btn-sm btn-warning text-white"><i class="fa fa-plus me-1"></i>New</a>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for bill in bills %}
+        <div class="list-group-item px-4 py-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-bold small text-dark">₹{{ bill.amount }}</div>
+              <div class="text-muted" style="font-size:.76rem">{{ bill.appointment.date }}{% if bill.due_date %} · Due: {{ bill.due_date }}{% endif %}</div>
+            </div>
+            <span class="badge bg-{% if bill.payment_status == 'PAID' %}success{% else %}warning text-dark{% endif %}">{{ bill.payment_status }}</span>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state" style="padding:1.5rem">
+          <i class="fa fa-file-invoice-dollar d-block mb-2 text-secondary fs-4"></i>
+          <p class="small text-muted mb-2">No bills for this patient.</p>
+          <a href="{% url 'generate_bill_for_patient' patient.id %}" class="btn btn-warning btn-sm text-white">Generate Bill</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Medical Records + Prescriptions -->
+  <div class="col-lg-7">
+    <!-- Medical Records -->
+    <div class="data-card card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fa fa-file-medical me-2 text-success"></i>Medical Records</span>
+        <a href="{% url 'add_medical_record' %}" class="btn btn-sm btn-outline-secondary">+ Add</a>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for record in records %}
+        <div class="list-group-item px-4 py-3">
+          <div class="fw-bold small text-dark mb-1">{{ record.title }}</div>
+          <div class="small text-muted">{{ record.description|truncatechars:80 }}</div>
+          {% if record.diagnosis %}
+          <div class="small text-success mt-1"><i class="fa fa-stethoscope me-1"></i>{{ record.diagnosis|truncatechars:60 }}</div>
+          {% endif %}
+          <div class="text-muted mt-1" style="font-size:.73rem">{{ record.created_at|date:"M d, Y" }}</div>
+        </div>
+        {% empty %}
+        <div class="empty-state"><i class="fa fa-file-medical"></i><p>No records for this patient.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Prescriptions -->
+    <div class="data-card card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fa fa-prescription me-2" style="color:#8b5cf6"></i>Prescriptions</span>
+        <a href="{% url 'give_prescription' %}" class="btn btn-sm btn-outline-secondary">+ Give</a>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for rx in prescriptions %}
+        <div class="list-group-item px-4 py-3">
+          <div class="d-flex justify-content-between">
+            <div>
+              <div class="fw-bold small text-dark">{{ rx.medication }}</div>
+              <div class="text-muted" style="font-size:.78rem">{{ rx.dosage }} · {{ rx.frequency }} · {{ rx.duration }}</div>
+            </div>
+            <div class="text-muted small">{{ rx.prescribed_at|date:"M d" }}</div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state"><i class="fa fa-prescription"></i><p>No prescriptions yet.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

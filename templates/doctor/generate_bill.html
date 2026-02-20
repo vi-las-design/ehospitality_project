@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Generate Bill{% endblock %}
+{% block page_title %}Generate Patient Bill{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'doctor_bills' %}" class="btn btn-outline-secondary btn-sm"><i class="fa fa-list me-1"></i> All Bills</a>
+{% endblock %}
+{% block sidebar %}
+<div class="nav-section">Doctor</div>
+<a href="{% url 'doctor_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+<div class="nav-section">Prescriptions</div>
+<a href="{% url 'give_prescription' %}"><i class="fa fa-prescription"></i> Give Prescription</a>
+<a href="{% url 'doctor_prescriptions' %}"><i class="fa fa-list"></i> All Prescriptions</a>
+<div class="nav-section">Patient Records</div>
+<a href="{% url 'view_patient_records' %}"><i class="fa fa-file-medical"></i> View Records</a>
+<a href="{% url 'add_medical_record' %}"><i class="fa fa-plus-circle"></i> Add Record</a>
+<div class="nav-section">Billing</div>
+<a href="{% url 'doctor_bills' %}"><i class="fa fa-file-invoice-dollar"></i> All Bills</a>
+<a href="{% url 'generate_bill' %}" class="active"><i class="fa fa-plus-circle"></i> Generate Bill</a>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    {% if patient %}
+    <div class="data-card card mb-4 border-start border-primary border-4">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-3">
+          <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white fw-bold fs-5 flex-shrink-0" style="width:48px;height:48px">
+            {{ patient.username|first|upper }}
+          </div>
+          <div>
+            <div class="fw-bold text-dark">Generating bill for: {{ patient.get_full_name|default:patient.username }}</div>
+            <div class="text-muted small">{{ patient.email }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="data-card card">
+      <div class="card-header"><i class="fa fa-file-invoice-dollar me-2 text-warning"></i>Bill Details</div>
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Appointment <span class="text-danger">*</span></label>
+            {{ form.appointment }}
+            {% if form.appointment.errors %}
+            <div class="text-danger small mt-1">{{ form.appointment.errors.0 }}</div>
+            {% endif %}
+            <div class="form-text"><i class="fa fa-info-circle me-1"></i>Only completed appointments without an existing bill are shown.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Amount (₹) <span class="text-danger">*</span></label>
+            {{ form.amount }}
+            {% if form.amount.errors %}<div class="text-danger small mt-1">{{ form.amount.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Due Date</label>
+            {{ form.due_date }}
+            {% if form.due_date.errors %}<div class="text-danger small mt-1">{{ form.due_date.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Insurance Provider</label>
+            {{ form.insurance_provider }}
+            {% if form.insurance_provider.errors %}<div class="text-danger small mt-1">{{ form.insurance_provider.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="alert alert-info d-flex gap-2 mb-4">
+            <i class="fa fa-info-circle mt-1 flex-shrink-0"></i>
+            <div class="small">Once you generate the bill, the patient will be able to view it on their dashboard and proceed to pay online via Card, UPI, Net Banking, or Cash.</div>
+          </div>
+
+          <div class="d-flex gap-3">
+            <a href="{% if patient %}{% url 'patient_detail' patient.id %}{% else %}{% url 'doctor_bills' %}{% endif %}" class="btn btn-outline-secondary px-4">Cancel</a>
+            <button type="submit" class="btn btn-warning flex-grow-1 py-2 text-white fw-bold">
+              <i class="fa fa-file-invoice-dollar me-2"></i>Generate & Send Bill to Patient
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

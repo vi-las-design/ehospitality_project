@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Delete User{% endblock %}
+{% block page_title %}Delete User{% endblock %}
+{% block sidebar %}
+<div class="nav-section">Admin</div>
+<a href="{% url 'admin_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+<a href="{% url 'create_user' %}"><i class="fa fa-user-plus"></i> Add User</a>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-5">
+    <div class="data-card card">
+      <div class="card-body p-5 text-center">
+        <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width:72px;height:72px">
+          <i class="fa fa-trash text-danger fs-3"></i>
+        </div>
+        <h5 class="fw-bold text-dark mb-2">Delete User?</h5>
+        <p class="text-muted mb-4">Are you sure you want to delete <strong>{{ user_obj.username }}</strong>? This action cannot be undone.</p>
+        <form method="post" class="d-flex gap-3 justify-content-center">{% csrf_token %}
+          <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+          <button type="submit" class="btn btn-danger px-4">Delete User</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

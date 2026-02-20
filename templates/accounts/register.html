@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Register — eHospital{% endblock %}
+{% block auth_content %}
+<div class="auth-page">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        <div class="auth-card bg-white p-5">
+          <div class="text-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-3 d-inline-flex align-items-center justify-content-center mb-3" style="width:52px;height:52px">
+              <i class="fa fa-user-plus text-primary fs-4"></i>
+            </div>
+            <h3 class="fw-bold text-dark mb-1">Create Account</h3>
+            <p class="text-muted small mb-0">Join eHospital today</p>
+          </div>
+          <form method="post" id="registerForm">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label">Username</label>
+              <input type="text" name="username" class="form-control" value="{{ form.username.value|default:'' }}" required>
+              {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control" value="{{ form.email.value|default:'' }}">
+              {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Password</label>
+              <input type="password" name="password" class="form-control" required>
+              {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Role</label>
+              <select name="role" id="id_role" class="form-select" onchange="toggleDepartment(this.value)">
+                <option value="">-- Select Role --</option>
+                <option value="PATIENT" {% if form.role.value == 'PATIENT' %}selected{% endif %}>Patient</option>
+                <option value="DOCTOR" {% if form.role.value == 'DOCTOR' %}selected{% endif %}>Doctor</option>
+                <option value="ADMIN" {% if form.role.value == 'ADMIN' %}selected{% endif %}>Admin</option>
+              </select>
+              {% if form.role.errors %}<div class="text-danger small mt-1">{{ form.role.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="mb-4 d-none" id="dept_field">
+              <label class="form-label">Department <span class="text-danger">*</span></label>
+              <select name="department" id="id_department" class="form-select">
+                <option value="">Select Department</option>
+                {% for dept in form.department.field.queryset %}
+                <option value="{{ dept.pk }}" {% if form.department.value == dept.pk|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+                {% endfor %}
+              </select>
+              <div class="form-text">Required for doctors only</div>
+              {% if form.department.errors %}<div class="text-danger small mt-1">{{ form.department.errors.0 }}</div>{% endif %}
+            </div>
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary w-100 py-2">Create Account</button>
+          </form>
+          <hr class="my-4 border-light">
+          <p class="text-center text-muted small mb-0">
+            Already have an account? <a href="{% url 'login' %}" class="text-primary fw-semibold">Sign in</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function toggleDepartment(role) {
+  const deptField = document.getElementById('dept_field');
+  const deptSelect = document.getElementById('id_department');
+  if (role === 'DOCTOR') {
+    deptField.classList.remove('d-none');
+    deptSelect.required = true;
+  } else {
+    deptField.classList.add('d-none');
+    deptSelect.required = false;
+    deptSelect.value = '';
+  }
+}
+document.addEventListener('DOMContentLoaded', function() {
+  toggleDepartment(document.getElementById('id_role').value);
+});
+</script>
+{% endblock %}

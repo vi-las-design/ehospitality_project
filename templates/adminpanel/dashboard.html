@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'create_user' %}" class="btn btn-primary btn-sm"><i class="fa fa-user-plus me-1"></i> Add User</a>
+{% endblock %}
+{% block sidebar %}
+<div class="nav-section">Admin</div>
+<a href="{% url 'admin_dashboard' %}" class="active"><i class="fa fa-home"></i> Dashboard</a>
+<a href="{% url 'create_user' %}"><i class="fa fa-user-plus"></i> Add User</a>
+{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-4">
+    <div class="stat-card card text-white" style="background:linear-gradient(135deg,#2563eb,#1d4ed8)">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div><div class="stat-number">{{ total_users }}</div><div class="stat-label">Total Users</div></div>
+        <div class="stat-icon"><i class="fa fa-users text-white"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="stat-card card text-white" style="background:linear-gradient(135deg,#10b981,#059669)">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div><div class="stat-number">{{ total_doctors }}</div><div class="stat-label">Doctors</div></div>
+        <div class="stat-icon"><i class="fa fa-user-md text-white"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="stat-card card text-white" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div><div class="stat-number">{{ total_patients }}</div><div class="stat-label">Patients</div></div>
+        <div class="stat-icon"><i class="fa fa-hospital-user text-white"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="data-card card">
+  <div class="card-header"><i class="fa fa-users me-2 text-primary"></i>All Users</div>
+  <div class="card-body p-0">
+    <table class="table mb-0">
+      <thead>
+        <tr><th>Username</th><th>Email</th><th>Role</th><th>Department</th><th>Joined</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td class="fw-semibold">{{ user.username }}</td>
+          <td class="text-muted">{{ user.email|default:"—" }}</td>
+          <td>
+            <span class="badge bg-{% if user.profile.role == 'ADMIN' %}danger{% elif user.profile.role == 'DOCTOR' %}success{% else %}primary{% endif %}">
+              {{ user.profile.role }}
+            </span>
+          </td>
+          <td class="text-muted">{% if user.profile.department %}{{ user.profile.department.name }}{% else %}—{% endif %}</td>
+          <td class="text-muted small">{{ user.date_joined|date:"M d, Y" }}</td>
+          <td>
+            <a href="{% url 'update_user' user.pk %}" class="btn btn-sm btn-outline-secondary me-1">Edit</a>
+            <a href="{% url 'delete_user' user.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if users.has_other_pages %}
+  <div class="card-footer bg-white border-0">
+    <nav><ul class="pagination pagination-sm mb-0 justify-content-center">
+      {% if users.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ users.previous_page_number }}">‹</a></li>{% endif %}
+      <li class="page-item disabled"><a class="page-link">{{ users.number }} / {{ users.paginator.num_pages }}</a></li>
+      {% if users.has_next %}<li class="page-item"><a class="page-link" href="?page={{ users.next_page_number }}">›</a></li>{% endif %}
+    </ul></nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}Pay Bill — Stripe{% endblock %}
+{% block page_title %}Secure Payment{% endblock %}
+{% block sidebar %}
+<div class="nav-section">Patient</div>
+<a href="{% url 'patient_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+<a href="{% url 'my_prescriptions' %}"><i class="fa fa-prescription"></i> My Prescriptions</a>
+<a href="{% url 'my_medical_records' %}"><i class="fa fa-file-medical"></i> Medical Records</a>
+<div class="nav-section">Appointments</div>
+<a href="{% url 'book_appointment' %}"><i class="fa fa-calendar-plus"></i> Book Appointment</a>
+<a href="{% url 'my_appointments' %}"><i class="fa fa-calendar-check"></i> My Appointments</a>
+<div class="nav-section">Billing</div>
+<a href="{% url 'my_bills' %}" class="active"><i class="fa fa-file-invoice-dollar"></i> Bills & Payments</a>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+
+    <!-- Bill Summary -->
+    <div class="data-card card mb-4">
+      <div class="card-header"><i class="fa fa-file-invoice me-2 text-primary"></i>Bill Summary</div>
+      <div class="card-body p-4">
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <div class="receipt-label">Appointment</div>
+            <div class="receipt-value">{{ bill.appointment }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="receipt-label">Due Date</div>
+            <div class="receipt-value">{{ bill.due_date|default:"N/A" }}</div>
+          </div>
+          {% if bill.insurance_provider %}
+          <div class="col-sm-6">
+            <div class="receipt-label">Insurance</div>
+            <div class="receipt-value">{{ bill.insurance_provider }}</div>
+          </div>
+          {% endif %}
+        </div>
+        <hr class="border-light">
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="fw-bold text-dark">Total Amount</span>
+          <span class="fw-bold text-primary fs-2">₹{{ bill.amount }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stripe Payment Card -->
+    <div class="data-card card">
+      <div class="card-header d-flex align-items-center">
+        <i class="fa fa-lock me-2 text-success"></i>
+        <span>Secure Card Payment</span>
+        <span class="ms-auto badge rounded-pill text-white" style="background:#635bff;font-size:.7rem;padding:.4rem .75rem">
+          <i class="fa fa-bolt me-1"></i>Powered by Stripe
+        </span>
+      </div>
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-2 mb-4 flex-wrap">
+          <span class="text-muted small fw-semibold">Accepted:</span>
+          <span class="badge text-white" style="background:#1a1f71">VISA</span>
+          <span class="badge text-white" style="background:#eb001b">MC</span>
+          <span class="badge text-white" style="background:#2e77bc">AMEX</span>
+          <span class="badge text-white" style="background:#003087">RuPay</span>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Card Details</label>
+          <div id="card-element" class="form-control p-3" style="height:auto;border-radius:10px"></div>
+          <div id="card-errors" class="text-danger small mt-1" style="min-height:18px"></div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label" for="card-name">Cardholder Name</label>
+          <input id="card-name" type="text" class="form-control" placeholder="Name on card" value="{{ patient_name }}" autocomplete="cc-name">
+        </div>
+
+        <div class="alert alert-success d-flex gap-2 mb-4">
+          <i class="fa fa-shield-alt flex-shrink-0 mt-1"></i>
+          <div class="small">Your card details are sent <strong>directly to Stripe</strong> over a secure 256-bit TLS connection. We never see or store your card number.</div>
+        </div>
+
+        <form id="payment-form" method="GET" action="{% url 'payment_complete' bill.id %}">
+          <input type="hidden" name="payment_intent" id="payment-intent-id">
+          <input type="hidden" name="payment_intent_client_secret" id="payment-intent-secret">
+          <input type="hidden" name="redirect_status" id="redirect-status">
+        </form>
+
+        <div class="d-flex gap-3">
+          <a href="{% url 'my_bills' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+          <button id="pay-btn" class="btn flex-grow-1 py-2 fw-bold text-white" style="background:#635bff;border:none;border-radius:10px;font-size:1rem">
+            <i class="fa fa-lock me-2"></i>Pay ₹{{ bill.amount }} Securely
+          </button>
+        </div>
+
+        <div id="payment-processing" class="text-center mt-4 d-none">
+          <div class="spinner-border text-primary" style="width:1.5rem;height:1.5rem"></div>
+          <span class="ms-2 text-muted small">Processing payment…</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://js.stripe.com/v3/"></script>
+<style>
+#card-element.StripeElement--focus { border-color:#635bff !important; box-shadow:0 0 0 3px rgba(99,91,255,.12) !important; }
+#card-element.StripeElement--invalid { border-color:#ef4444 !important; }
+</style>
+<script>
+var stripe = Stripe('{{ stripe_publishable_key }}');
+var elements = stripe.elements();
+var cardElement = elements.create('card', {
+  style: {
+    base: { fontFamily:"'Segoe UI',system-ui,sans-serif", fontSize:'15px', color:'#334155', '::placeholder':{ color:'#94a3b8' }, iconColor:'#635bff' },
+    invalid: { color:'#ef4444', iconColor:'#ef4444' }
+  },
+  hidePostalCode: true
+});
+cardElement.mount('#card-element');
+cardElement.on('change', function(event) {
+  document.getElementById('card-errors').textContent = event.error ? event.error.message : '';
+});
+document.getElementById('pay-btn').addEventListener('click', async function(e) {
+  e.preventDefault();
+  var btn = this;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing…';
+  document.getElementById('payment-processing').classList.remove('d-none');
+  document.getElementById('card-errors').textContent = '';
+  var result = await stripe.confirmCardPayment('{{ client_secret }}', {
+    payment_method: { card: cardElement, billing_details: { name: document.getElementById('card-name').value.trim() || '{{ patient_name }}', email:'{{ patient_email }}' }}
+  });
+  if (result.error) {
+    document.getElementById('card-errors').textContent = result.error.message;
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa fa-lock me-2"></i>Pay ₹{{ bill.amount }} Securely';
+    document.getElementById('payment-processing').classList.add('d-none');
+  } else if (result.paymentIntent.status === 'succeeded') {
+    document.getElementById('payment-intent-id').value = result.paymentIntent.id;
+    document.getElementById('payment-intent-secret').value = result.paymentIntent.client_secret;
+    document.getElementById('redirect-status').value = result.paymentIntent.status;
+    document.getElementById('payment-form').submit();
+  }
+});
+</script>
+{% endblock %}

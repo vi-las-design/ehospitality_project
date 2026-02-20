@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}My Prescriptions{% endblock %}
+{% block page_title %}My Prescriptions{% endblock %}
+{% block sidebar %}
+<div class="nav-section">Patient</div>
+<a href="{% url 'patient_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+<a href="{% url 'my_prescriptions' %}" class="active"><i class="fa fa-prescription"></i> My Prescriptions</a>
+<a href="{% url 'my_medical_records' %}"><i class="fa fa-file-medical"></i> Medical Records</a>
+<div class="nav-section">Appointments</div>
+<a href="{% url 'book_appointment' %}"><i class="fa fa-calendar-plus"></i> Book Appointment</a>
+<a href="{% url 'my_appointments' %}"><i class="fa fa-calendar-check"></i> My Appointments</a>
+<div class="nav-section">Billing</div>
+<a href="{% url 'my_bills' %}"><i class="fa fa-file-invoice-dollar"></i> Bills & Payments</a>
+{% endblock %}
+{% block content %}
+{% if prescriptions %}
+<div class="row g-3">
+  {% for rx in prescriptions %}
+  <div class="col-md-6">
+    <div class="rx-card card p-0" style="border-left-color:{% cycle '#2563eb' '#10b981' '#8b5cf6' '#f59e0b' %}">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <div class="text-muted text-uppercase fw-bold mb-1" style="font-size:.7rem;letter-spacing:.8px">
+              <i class="fa fa-prescription me-1"></i>Prescription
+            </div>
+            <h5 class="fw-bold text-dark mb-0">{{ rx.medication }}</h5>
+          </div>
+          <div class="text-muted small">{{ rx.prescribed_at|date:"M d, Y" }}</div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <div class="bg-light rounded-2 p-2">
+              <div class="text-muted text-uppercase" style="font-size:.7rem;letter-spacing:.5px">Dosage</div>
+              <div class="fw-semibold text-secondary small mt-1">{{ rx.dosage }}</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="bg-light rounded-2 p-2">
+              <div class="text-muted text-uppercase" style="font-size:.7rem;letter-spacing:.5px">Frequency</div>
+              <div class="fw-semibold text-secondary small mt-1">{{ rx.frequency }}</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="bg-light rounded-2 p-2">
+              <div class="text-muted text-uppercase" style="font-size:.7rem;letter-spacing:.5px">Duration</div>
+              <div class="fw-semibold text-secondary small mt-1">{{ rx.duration }}</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="bg-light rounded-2 p-2">
+              <div class="text-muted text-uppercase" style="font-size:.7rem;letter-spacing:.5px">Prescribed By</div>
+              <div class="fw-semibold text-secondary small mt-1">Dr. {{ rx.doctor.username }}</div>
+            </div>
+          </div>
+        </div>
+        {% if rx.instructions %}
+        <div class="bg-warning bg-opacity-10 rounded-2 p-3 border-start border-warning border-3">
+          <div class="fw-bold text-warning-emphasis mb-1" style="font-size:.75rem">Instructions</div>
+          <div class="text-warning-emphasis small">{{ rx.instructions }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="data-card card">
+  <div class="card-body empty-state">
+    <i class="fa fa-prescription"></i>
+    <h6 class="text-muted fw-semibold mb-2">No Prescriptions Yet</h6>
+    <p>Your doctor hasn't issued any prescriptions yet.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

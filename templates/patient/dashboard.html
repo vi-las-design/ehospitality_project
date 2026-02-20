@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}Patient Dashboard{% endblock %}
+{% block page_title %}My Dashboard{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'book_appointment' %}" class="btn btn-primary btn-sm"><i class="fa fa-plus me-1"></i> Book Appointment</a>
+{% endblock %}
+{% block sidebar %}
+<div class="nav-section">Patient</div>
+<a href="{% url 'patient_dashboard' %}" class="active"><i class="fa fa-home"></i> Dashboard</a>
+<a href="{% url 'my_prescriptions' %}"><i class="fa fa-prescription"></i> My Prescriptions</a>
+<a href="{% url 'my_medical_records' %}"><i class="fa fa-file-medical"></i> Medical Records</a>
+<div class="nav-section">Appointments</div>
+<a href="{% url 'book_appointment' %}"><i class="fa fa-calendar-plus"></i> Book Appointment</a>
+<a href="{% url 'my_appointments' %}"><i class="fa fa-calendar-check"></i> My Appointments</a>
+<div class="nav-section">Billing</div>
+<a href="{% url 'my_bills' %}"><i class="fa fa-file-invoice-dollar"></i> Bills & Payments</a>
+{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card card text-white h-100" style="background:linear-gradient(135deg,#2563eb,#1d4ed8)">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div><div class="stat-number">{{ appointments|length }}</div><div class="stat-label">Appointments</div></div>
+        <div class="stat-icon"><i class="fa fa-calendar-check text-white"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card card text-white h-100" style="background:linear-gradient(135deg,#10b981,#059669)">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div><div class="stat-number">{{ prescriptions|length }}</div><div class="stat-label">Prescriptions</div></div>
+        <div class="stat-icon"><i class="fa fa-prescription text-white"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card card text-white h-100" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div><div class="stat-number">{{ total_records }}</div><div class="stat-label">Medical Records</div></div>
+        <div class="stat-icon"><i class="fa fa-file-medical text-white"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card card text-white h-100" style="background:linear-gradient(135deg,{% if pending_bills > 0 %}#ef4444,#dc2626{% else %}#64748b,#475569{% endif %})">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div><div class="stat-number">{{ pending_bills }}</div><div class="stat-label">Pending Bills</div></div>
+        <div class="stat-icon"><i class="fa fa-file-invoice-dollar text-white"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="data-card card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fa fa-prescription me-2 text-primary"></i>Recent Prescriptions</span>
+        <a href="{% url 'my_prescriptions' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {% if prescriptions %}
+        <div class="list-group list-group-flush">
+          {% for rx in prescriptions %}
+          <div class="list-group-item px-4 py-3">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="fw-bold text-dark small">{{ rx.medication }}</div>
+                <div class="text-muted small mt-1">{{ rx.dosage }} · {{ rx.frequency }} · {{ rx.duration }}</div>
+                <div class="text-muted mt-1" style="font-size:.75rem">Dr. {{ rx.doctor.username }} · {{ rx.prescribed_at|date:"M d, Y" }}</div>
+              </div>
+              <span class="badge bg-primary bg-opacity-10 text-primary rounded-2 px-2">Rx</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="fa fa-prescription"></i><p>No prescriptions yet.</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="data-card card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fa fa-calendar me-2 text-success"></i>Upcoming Appointments</span>
+        <a href="{% url 'my_appointments' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {% if appointments %}
+        <div class="list-group list-group-flush">
+          {% for apt in appointments %}
+          <div class="list-group-item px-4 py-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold text-dark small">Dr. {{ apt.doctor.username }}</div>
+                <div class="text-muted small mt-1">{{ apt.date }} at {{ apt.time }}</div>
+              </div>
+              <span class="badge bg-{% if apt.status == 'COMPLETED' %}success{% elif apt.status == 'CONFIRMED' %}primary{% elif apt.status == 'CANCELLED' %}danger{% else %}warning{% endif %}">
+                {{ apt.status }}
+              </span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="fa fa-calendar"></i><p>No appointments yet.</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if bills %}
+  <div class="col-12">
+    <div class="data-card card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fa fa-file-invoice-dollar me-2 text-warning"></i>Bills & Payments</span>
+        <a href="{% url 'my_bills' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead>
+            <tr><th>Appointment</th><th>Amount</th><th>Due Date</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            {% for bill in bills|slice:":3" %}
+            <tr>
+              <td>{{ bill.appointment }}</td>
+              <td class="fw-bold">₹{{ bill.amount }}</td>
+              <td>{{ bill.due_date|default:"—" }}</td>
+              <td>
+                <span class="badge bg-{% if bill.payment_status == 'PAID' %}success{% else %}warning{% endif %}">
+                  {{ bill.payment_status }}
+                </span>
+              </td>
+              <td>
+                {% if bill.payment_status == 'PENDING' %}
+                <a href="{% url 'pay_bill' bill.id %}" class="btn btn-sm btn-primary">Pay Now</a>
+                {% else %}
+                <span class="text-success small fw-semibold"><i class="fa fa-check-circle me-1"></i>Paid</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

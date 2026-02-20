@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}My Appointments{% endblock %}
+{% block page_title %}My Appointments{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'book_appointment' %}" class="btn btn-primary btn-sm"><i class="fa fa-plus me-1"></i> Book New</a>
+{% endblock %}
+{% block sidebar %}
+<div class="nav-section">Patient</div>
+<a href="{% url 'patient_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+<a href="{% url 'my_prescriptions' %}"><i class="fa fa-prescription"></i> My Prescriptions</a>
+<a href="{% url 'my_medical_records' %}"><i class="fa fa-file-medical"></i> Medical Records</a>
+<div class="nav-section">Appointments</div>
+<a href="{% url 'book_appointment' %}"><i class="fa fa-calendar-plus"></i> Book Appointment</a>
+<a href="{% url 'my_appointments' %}" class="active"><i class="fa fa-calendar-check"></i> My Appointments</a>
+<div class="nav-section">Billing</div>
+<a href="{% url 'my_bills' %}"><i class="fa fa-file-invoice-dollar"></i> Bills & Payments</a>
+{% endblock %}
+{% block content %}
+<div class="data-card card">
+  <div class="card-body p-0">
+    {% if appointments %}
+    <table class="table mb-0">
+      <thead>
+        <tr><th>Doctor</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for apt in appointments %}
+        <tr>
+          <td class="fw-semibold">Dr. {{ apt.doctor.username }}</td>
+          <td>{{ apt.date }}</td>
+          <td>{{ apt.time }}</td>
+          <td class="text-muted">{{ apt.reason|default:"—"|truncatechars:40 }}</td>
+          <td>
+            <span class="badge bg-{% if apt.status == 'COMPLETED' %}success{% elif apt.status == 'CONFIRMED' %}primary{% elif apt.status == 'CANCELLED' %}danger{% else %}warning text-dark{% endif %}">
+              {{ apt.status }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i class="fa fa-calendar"></i>
+      <h6 class="text-muted fw-semibold mb-2">No Appointments</h6>
+      <p>You haven't booked any appointments yet.</p>
+      <a href="{% url 'book_appointment' %}" class="btn btn-primary mt-2">Book Now</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

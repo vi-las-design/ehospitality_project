@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Medical Records{% endblock %}
+{% block page_title %}My Medical Records{% endblock %}
+{% block sidebar %}
+<div class="nav-section">Patient</div>
+<a href="{% url 'patient_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+<a href="{% url 'my_prescriptions' %}"><i class="fa fa-prescription"></i> My Prescriptions</a>
+<a href="{% url 'my_medical_records' %}" class="active"><i class="fa fa-file-medical"></i> Medical Records</a>
+<div class="nav-section">Appointments</div>
+<a href="{% url 'book_appointment' %}"><i class="fa fa-calendar-plus"></i> Book Appointment</a>
+<a href="{% url 'my_appointments' %}"><i class="fa fa-calendar-check"></i> My Appointments</a>
+<div class="nav-section">Billing</div>
+<a href="{% url 'my_bills' %}"><i class="fa fa-file-invoice-dollar"></i> Bills & Payments</a>
+{% endblock %}
+{% block content %}
+{% if records %}
+<div class="row g-3">
+  {% for record in records %}
+  <div class="col-12">
+    <div class="data-card card">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <h5 class="fw-bold text-dark mb-1">{{ record.title }}</h5>
+            <div class="text-muted small">
+              {% if record.doctor %}Dr. {{ record.doctor.username }} · {% endif %}{{ record.created_at|date:"F d, Y" }}
+            </div>
+          </div>
+          <i class="fa fa-file-medical text-secondary fs-4"></i>
+        </div>
+        <p class="text-secondary small mb-{% if record.diagnosis %}3{% else %}0{% endif %}">{{ record.description }}</p>
+        {% if record.diagnosis %}
+        <div class="bg-success bg-opacity-10 rounded-2 p-3 border-start border-success border-3">
+          <div class="text-uppercase fw-bold text-success mb-1" style="font-size:.73rem;letter-spacing:.5px">Diagnosis</div>
+          <div class="text-success-emphasis small">{{ record.diagnosis }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="data-card card">
+  <div class="card-body empty-state">
+    <i class="fa fa-file-medical"></i>
+    <h6 class="text-muted fw-semibold mb-2">No Medical Records</h6>
+    <p>Your medical records will appear here once added by your doctor.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

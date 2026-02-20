@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}My Prescriptions{% endblock %}
+{% block page_title %}Prescriptions Issued{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'give_prescription' %}" class="btn btn-primary btn-sm"><i class="fa fa-plus me-1"></i> New Prescription</a>
+{% endblock %}
+{% block sidebar %}
+<div class="nav-section">Doctor</div>
+<a href="{% url 'doctor_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+<div class="nav-section">Prescriptions</div>
+<a href="{% url 'give_prescription' %}"><i class="fa fa-prescription"></i> Give Prescription</a>
+<a href="{% url 'doctor_prescriptions' %}" class="active"><i class="fa fa-list"></i> All Prescriptions</a>
+<div class="nav-section">Patient Records</div>
+<a href="{% url 'view_patient_records' %}"><i class="fa fa-file-medical"></i> View Records</a>
+<a href="{% url 'add_medical_record' %}"><i class="fa fa-plus-circle"></i> Add Record</a>
+{% endblock %}
+{% block content %}
+{% if prescriptions %}
+<div class="data-card card">
+  <div class="card-body p-0">
+    <table class="table mb-0">
+      <thead>
+        <tr><th>Patient</th><th>Medication</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Date</th></tr>
+      </thead>
+      <tbody>
+        {% for rx in prescriptions %}
+        <tr>
+          <td class="fw-semibold">{{ rx.patient.username }}</td>
+          <td class="fw-semibold text-primary">{{ rx.medication }}</td>
+          <td>{{ rx.dosage }}</td>
+          <td>{{ rx.frequency }}</td>
+          <td>{{ rx.duration }}</td>
+          <td class="text-muted small">{{ rx.prescribed_at|date:"M d, Y" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="data-card card">
+  <div class="card-body empty-state">
+    <i class="fa fa-prescription"></i>
+    <h6 class="text-muted fw-semibold mb-2">No Prescriptions Yet</h6>
+    <p>Issue your first prescription to a patient.</p>
+    <a href="{% url 'give_prescription' %}" class="btn btn-primary mt-2">Give Prescription</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

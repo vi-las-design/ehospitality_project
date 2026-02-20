@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}My Bills{% endblock %}
+{% block page_title %}Bills & Payments{% endblock %}
+{% block sidebar %}
+<div class="nav-section">Patient</div>
+<a href="{% url 'patient_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+<a href="{% url 'my_prescriptions' %}"><i class="fa fa-prescription"></i> My Prescriptions</a>
+<a href="{% url 'my_medical_records' %}"><i class="fa fa-file-medical"></i> Medical Records</a>
+<div class="nav-section">Appointments</div>
+<a href="{% url 'book_appointment' %}"><i class="fa fa-calendar-plus"></i> Book Appointment</a>
+<a href="{% url 'my_appointments' %}"><i class="fa fa-calendar-check"></i> My Appointments</a>
+<div class="nav-section">Billing</div>
+<a href="{% url 'my_bills' %}" class="active"><i class="fa fa-file-invoice-dollar"></i> Bills & Payments</a>
+{% endblock %}
+{% block content %}
+<div class="data-card card">
+  <div class="card-body p-0">
+    {% if bills %}
+    <table class="table mb-0">
+      <thead>
+        <tr><th>Appointment</th><th>Amount</th><th>Due Date</th><th>Insurance</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for bill in bills %}
+        <tr>
+          <td class="fw-medium">{{ bill.appointment }}</td>
+          <td class="fw-bold fs-6">₹{{ bill.amount }}</td>
+          <td>{{ bill.due_date|default:"—" }}</td>
+          <td>{{ bill.insurance_provider|default:"—" }}</td>
+          <td>
+            <span class="badge bg-{% if bill.payment_status == 'PAID' %}success{% else %}warning text-dark{% endif %}">
+              {{ bill.payment_status }}
+            </span>
+          </td>
+          <td>
+            {% if bill.payment_status == 'PENDING' %}
+            <a href="{% url 'pay_bill' bill.id %}" class="btn btn-primary btn-sm">Pay Now</a>
+            {% else %}
+            <span class="text-success small fw-semibold"><i class="fa fa-check-circle me-1"></i>Paid</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><i class="fa fa-file-invoice-dollar"></i><p>No bills found.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
